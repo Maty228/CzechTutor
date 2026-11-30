@@ -1,0 +1,19 @@
+
+{"id":"lex_001","category":"ukrainian","utterance":"Doma už nemáme хліб.","expected_spans":[{"text":"хліб","language":"uk","equivalents":["chléb"]}]}
+{"id":"lex_002","category":"ukrainian","utterance":"Ráno jsem si zapomněl рукавички.","expected_spans":[{"text":"рукавички","language":"uk","equivalents":["rukavice"]}]}
+{"id":"lex_003","category":"ukrainian","utterance":"Po škole jsem si dal яблуко.","expected_spans":[{"text":"яблуко","language":"uk","equivalents":["jablko"]}]}
+{"id":"lex_004","category":"ukrainian","utterance":"Nemůžu najít svůj гаманець.","expected_spans":[{"text":"гаманець","language":"uk","equivalents":["peněženku"]}]}
+{"id":"lex_005","category":"ambiguous_language","utterance":"Nemůžu najít ключ od bytu.","expected_spans":[{"text":"ключ","language":null,"equivalents":["klíč"]}]}
+{"id":"lex_006","category":"french","utterance":"Před školou jsem se zastavil v boulangerie.","expected_spans":[{"text":"boulangerie","language":"fr","equivalents":["pekárně"]}]}
+{"id":"lex_007","category":"french","utterance":"Dnes máme réunion s učitelem.","expected_spans":[{"text":"réunion","language":"fr","equivalents":["schůzku"]}]}
+{"id":"lex_008","category":"french","utterance":"Koupil jsem si nové chaussures na běhání.","expected_spans":[{"text":"chaussures","language":"fr","equivalents":["boty"]}]}
+{"id":"lex_009","category":"multiple_substitutions","utterance":"Na víkend potřebuju хліб a яблуко.","expected_spans":[{"text":"хліб","language":"uk","equivalents":["chléb"]},{"text":"яблуко","language":"uk","equivalents":["jablko"]}]}
+{"id":"lex_010","category":"no_diacritics","utterance":"dneska jdu do skoly a mam hodne ukolu","expected_spans":[]}
+{"id":"lex_011","category":"no_diacritics","utterance":"nevim jestli to dnes stihnu","expected_spans":[]}
+{"id":"lex_012","category":"typos","utterance":"vcera sem prisel pozde ze skoly","expected_spans":[]}
+{"id":"lex_013","category":"colloquial_czech","utterance":"Jsem úplně vyřízenej, dneska toho bylo moc.","expected_spans":[]}
+{"id":"lex_014","category":"proper_names","utterance":"Moje kamarádka Chloé přijede z Lyonu.","expected_spans":[]}
+{"id":"lex_015","category":"proper_names","utterance":"O víkendu jsme byli v Louvru.","expected_spans":[]}
+{"id":"lex_016","category":"loanwords","utterance":"Koupil jsem si croissant a espresso.","expected_spans":[]}
+{"id":"lex_017","category":"technical_terms","utterance":"Ve škole jsme programovali v Pythonu.","expected_spans":[]}
+{"id":"lex_018","category":"clean_czech","utterance":"Zítra se chystám do knihovny.","expected_spans":[]}
