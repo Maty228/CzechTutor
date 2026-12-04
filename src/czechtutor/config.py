@@ -25,7 +25,7 @@ class Settings:
             raise ValueError("Missing LLM_API_KEY or E_INFRA_API_TOKEN")
         return cls(
             api_key=api_key,
-            model=os.getenv("CZECHT_MODEL", "mini"),
+            model=os.getenv("CZECHTUTOR_MODEL", "mini"),
             base_url=os.getenv(
                 "LLM_BASE_URL",
                 "https://llm.ai.e-infra.cz/v1/",

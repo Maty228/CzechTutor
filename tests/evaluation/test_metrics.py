@@ -1,7 +1,7 @@
 
 import unittest
 
-from evaluation.metrics import calculate_metrics
+from evaluation.metrics import calculate_metrics, calculate_annotation_metrics
 
 
 class TestMetrics(unittest.TestCase):
@@ -47,6 +47,61 @@ class TestMetrics(unittest.TestCase):
         self.assertEqual(
             metrics["negative_case_false_positive_rate"],
             1.0,
+        )
+
+    def test_annotation_agreement(self):
+        predictions = [
+            {
+                "id": "test_001",
+                "error": None,
+                "expected_spans": [
+                    {
+                        "text": "ключ",
+                        "language": None,
+                        "equivalents": ["klíč"],
+                    },
+                    {
+                        "text": "réunion",
+                        "language": "fr",
+                        "equivalents": [
+                            "schůzka",
+                            "setkání",
+                        ],
+                    },
+                ],
+                "predicted_spans": [
+                    {
+                        "text": "ключ",
+                        "candidate_language": "ru",
+                        "czech_equivalent": "klíč",
+                    },
+                    {
+                        "text": "réunion",
+                        "candidate_language": "fr",
+                        "czech_equivalent": "setkání",
+                    },
+                ],
+            }
+        ]
+
+        metrics = calculate_annotation_metrics(predictions)
+
+        self.assertEqual(metrics["matched_expressions"], 2)
+
+        self.assertEqual(
+            metrics["known_language"]["accuracy"], 1.0
+        )
+
+        self.assertEqual(
+            metrics["ambiguous_language"]["accuracy"], 0.0
+        )
+
+        self.assertEqual(
+            metrics["overall_language"]["accuracy"], 0.5
+        )
+
+        self.assertEqual(
+            metrics["czech_equivalent_exact"]["accuracy"], 1.0
         )
 
 

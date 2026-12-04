@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from typing import Protocol, Any
 
+from .learner import LearnerProfile
 from .models import (
     DetectionResult,
     DetectionRun,
@@ -17,7 +18,7 @@ class LLMProvider(Protocol):
 
 
 class LexicalDetector(Protocol):
-    def detect(self, utterance: str) -> DetectionRun:
+    def detect(self, utterance: str, *, profile: LearnerProfile | None = None) -> DetectionRun:
         ...
 
 
@@ -26,7 +27,9 @@ class Tutor(Protocol):
             self,
             utterance: str,
             detection: DetectionResult | None,
-            history: Sequence[Message]
+            history: Sequence[Message],
+            *,
+            profile: LearnerProfile | None = None
     ) -> TutorOutput:
         ...
 
@@ -42,6 +45,15 @@ class ConversationStore(Protocol):
             utterance: str,
             reply: str,
     ) -> None:
+        ...
+
+class LearnerStore(Protocol):
+    """Storage interface for learner profiles."""
+
+    def get(self, learner_id: str) -> LearnerProfile | None:
+        ...
+
+    def save(self, learner_id: str, profile: LearnerProfile) -> None:
         ...
 
 class SessionLogger(Protocol):

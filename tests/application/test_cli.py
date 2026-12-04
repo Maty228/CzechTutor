@@ -37,7 +37,7 @@ class TestCLI(unittest.TestCase):
             run_cli(conversation, metadata)
 
         conversation.start_session.assert_called_once_with(
-            metadata
+            metadata, learner_id=None
         )
 
         conversation.chat.assert_called_once_with(

@@ -7,6 +7,14 @@ from czechtutor.domain.models import (
     TutorOutput,
 )
 
+from czechtutor.domain.learner import LearnerProfile
+
+from czechtutor.services.learner_context import (
+    TUTOR_PROFILE_INSTRUCTIONS,
+    build_tutor_context,
+    build_profiled_utterance,
+)
+
 from czechtutor.domain.ports import LLMProvider
 
 class TutorGenerationError(RuntimeError):
@@ -59,8 +67,19 @@ class LLMTutor:
             utterance: str,
             detection: DetectionResult | None,
             history: Sequence[Message],
+            *,
+            profile: LearnerProfile | None = None,
     ) -> TutorOutput:
         instructions = self.build_instructions(detection)
+
+        context = build_tutor_context(profile)
+
+        if context:
+            instructions += "\n\n" + TUTOR_PROFILE_INSTRUCTIONS
+
+        user_content = build_profiled_utterance(utterance, context)
+
+
 
         recent_history = (
             list(history[-self.history_limit:])
@@ -71,7 +90,7 @@ class LLMTutor:
         messages = [
             Message(role="system", content=instructions),
             *recent_history,
-            Message(role="user", content=utterance),
+            Message(role="user", content=user_content),
 
         ]
 

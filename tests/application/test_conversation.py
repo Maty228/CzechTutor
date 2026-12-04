@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from czechtutor.adapters.storage.learner_memory import InMemoryLearnerStore
 from czechtutor.application.conversation import (
     ConversationService,
 )
@@ -13,6 +14,7 @@ from czechtutor.adapters.storage.json_logger import (
 from czechtutor.adapters.storage.memory import (
     InMemoryConversationStore,
 )
+from czechtutor.domain.learner import LearnerProfile
 from czechtutor.domain.models import (
     DetectionResult,
     DetectionRun,
@@ -21,7 +23,7 @@ from czechtutor.domain.models import (
 
 
 class FakeDetector:
-    def detect(self, utterance):
+    def detect(self, utterance, *, profile: LearnerProfile | None = None):
         return DetectionRun(
             result=DetectionResult(),
             raw_output='{"spans":[]}',
@@ -29,7 +31,7 @@ class FakeDetector:
 
 
 class FakeTutor:
-    def generate_reply(self, utterance, detection, history):
+    def generate_reply(self, utterance, detection, history, *, profile: LearnerProfile | None = None):
         return TutorOutput(
             reply="Co jsi dnes dělal?",
             effective_instructions="Test tutor instructions",
@@ -62,6 +64,7 @@ class TestConversationService(unittest.TestCase):
             tutor=FakeTutor(),
             store=self.store,
             logger=self.logger,
+            learner_store=InMemoryLearnerStore(),
         )
 
     def test_successful_turn(self):

@@ -21,8 +21,10 @@ from czechtutor.config import Settings
 from czechtutor.services.detector import LLMLexicalDetector
 from czechtutor.services.tutor import LLMTutor
 
+from czechtutor.adapters.storage.learner_memory import InMemoryLearnerStore
 
-DETECTOR_VERSION = "v2"
+
+DETECTOR_VERSION = "v3"
 TUTOR_VERSION = "v3"
 
 
@@ -89,12 +91,15 @@ def build_application(
     store = InMemoryConversationStore()
     logger = JsonSessionLogger(log_directory)
 
+    learner_store = InMemoryLearnerStore()
+
     # Main application service
     conversation = ConversationService(
         detector=detector,
         tutor=tutor,
         store=store,
         logger=logger,
+        learner_store=learner_store,
     )
 
     # Metadata for experimental logging

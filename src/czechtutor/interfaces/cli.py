@@ -4,9 +4,10 @@ from typing import Any
 
 from czechtutor.application.conversation import ConversationService
 
-def run_cli(conversation: ConversationService, metadata: dict[str, Any]) -> None:
+def run_cli(conversation: ConversationService, metadata: dict[str, Any], *, learner_id: str | None = None) -> None:
+
     """Run an interactive CzechTutor conversation."""
-    session_id = conversation.start_session(metadata)
+    session_id = conversation.start_session(metadata, learner_id=learner_id)
 
     print("Welcome to CzechTutor!")
     print("Write Czech messages. Type /exit to quit.")

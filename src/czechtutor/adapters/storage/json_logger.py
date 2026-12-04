@@ -43,6 +43,11 @@ class JsonSessionLogger:
             "session_id": session_id,
             "started_at": now(),
             "ended_at": None,
+            "learner_id": metadata.get("learner_id"),
+            "learner_profile": metadata.get("learner_profile"),
+            "learner_context_version": metadata.get(
+                "learner_context_version"
+            ),
             "model": metadata["model"],
             "models": metadata.get(
                 "models", {

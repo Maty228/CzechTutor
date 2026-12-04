@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+import re
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -20,9 +21,30 @@ class ExperimentRun:
 
     def __init__(self, root: Path, manifest: dict[str, Any]) -> None:
         date = datetime.now().astimezone().date().isoformat()
-        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 
-        run_id = f"run_{timestamp}_{uuid.uuid4().hex[:8]}"
+        model = manifest.get("model", "unknown")
+
+        prompt = (
+                manifest.get("detector_prompt")
+                or manifest.get("tutor_prompt")
+                or {}
+        )
+
+        version = prompt.get("version", "unknown")
+
+        dataset = Path(
+            manifest.get("dataset", "unknown")
+        ).stem
+
+        # Ensure all components are filesystem-safe.
+        model = re.sub(r"[^a-zA-Z0-9._-]", "_", model)
+        version = re.sub(r"[^a-zA-Z0-9._-]", "_", version)
+        dataset = re.sub(r"[^a-zA-Z0-9._-]", "_", dataset)
+
+        run_id = (
+            f"run_{model}_{version}_{dataset}_{timestamp}"
+        )
 
         self.directory = root / date / run_id
         self.directory.mkdir(parents=True, exist_ok=True)

@@ -15,7 +15,7 @@ from czechtutor.services.detector import LLMLexicalDetector
 
 from evaluation.dataset import DatasetCase, load_dataset
 from evaluation.experiment import ExperimentRun, utc_now
-from evaluation.metrics import calculate_metrics
+from evaluation.metrics import calculate_detailed_metrics
 
 
 def run_dataset(cases: list[DatasetCase], detector: LexicalDetector, experiment: ExperimentRun) -> list[dict[str, Any]]:
@@ -103,7 +103,7 @@ def evaluate_model(
             experiment,
         )
 
-        metrics = calculate_metrics(predictions)
+        metrics = calculate_detailed_metrics(predictions)
 
         status = (
             "completed_with_errors"
@@ -278,10 +278,6 @@ def main() -> None:
 
     if results:
         print_comparison(results)
-
-
-if __name__ == "__main__":
-    main()
 
 
 if __name__ == "__main__":

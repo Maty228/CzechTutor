@@ -6,6 +6,13 @@ from czechtutor.domain.models import (
     LexicalSubstitution,
     Message,
 )
+from czechtutor.domain.learner import LearnerProfile
+
+from czechtutor.services.learner_context import(
+    DETECTOR_PROFILE_INSTRUCTIONS,
+    build_detector_context,
+    build_profiled_utterance
+)
 
 from czechtutor.domain.ports import LLMProvider
 
@@ -19,10 +26,20 @@ class LLMLexicalDetector:
         self.llm = llm
         self.instructions = instructions
 
-    def detect(self, utterance: str) -> DetectionRun:
+    def detect(self, utterance: str, *, profile: LearnerProfile | None = None) -> DetectionRun:
+
+        context = build_detector_context(profile)
+
+        instructions = self.instructions
+
+        if context:
+            instructions += "\n\n" + DETECTOR_PROFILE_INSTRUCTIONS
+
+        user_content = build_profiled_utterance(utterance, context)
+
         raw = self.llm.complete([
             Message(role="system", content=self.instructions),
-            Message(role="user", content=utterance)
+            Message(role="user", content=user_content)
         ])
 
         try:

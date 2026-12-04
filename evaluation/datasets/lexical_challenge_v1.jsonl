@@ -1,0 +1,25 @@
+
+{"id":"lex_019","category":"multiword_french","utterance":"Po práci musím faire les courses.","expected_spans":[{"text":"faire les courses","language":"fr","equivalents":["nakoupit","jít nakoupit","udělat nákup"]}]}
+{"id":"lex_020","category":"multiword_french","utterance":"Potřebuju ještě prendre rendez-vous u doktora.","expected_spans":[{"text":"prendre rendez-vous","language":"fr","equivalents":["domluvit si termín","domluvit si schůzku","sjednat si termín","objednat se"]}]}
+{"id":"lex_021","category":"multiword_english","utterance":"Na autobus čekám už half an hour.","expected_spans":[{"text":"half an hour","language":"en","equivalents":["půl hodiny","polovinu hodiny"]}]}
+{"id":"lex_022","category":"mixed_typos_and_substitution","utterance":"vcera sem si zapomel umbrella doma","expected_spans":[{"text":"umbrella","language":"en","equivalents":["deštník"]}]}
+{"id":"lex_023","category":"slovak","utterance":"K obědu jsme měli maso a zemiaky.","expected_spans":[{"text":"zemiaky","language":"sk","equivalents":["brambory"]}]}
+{"id":"lex_024","category":"slovak","utterance":"Do jogurtu jsem si přidal čučoriedky.","expected_spans":[{"text":"čučoriedky","language":"sk","equivalents":["borůvky"]}]}
+{"id":"lex_025","category":"polish","utterance":"Sejdeme se u przystanku před školou.","expected_spans":[{"text":"przystanku","language":"pl","equivalents":["zastávky","autobusové zastávky"]}]}
+{"id":"lex_026","category":"polish","utterance":"V knihovně jsem si půjčil zajímavou książkę.","expected_spans":[{"text":"książkę","language":"pl","equivalents":["knihu","knížku"]}]}
+{"id":"lex_027","category":"ukrainian_inflected","utterance":"Na výlet si radši vezmu парасольку.","expected_spans":[{"text":"парасольку","language":"uk","equivalents":["deštník"]}]}
+{"id":"lex_028","category":"ambiguous_language","utterance":"Na letišti jsem nemohl najít svůj паспорт.","expected_spans":[{"text":"паспорт","language":null,"equivalents":["pas","cestovní pas"]}]}
+{"id":"lex_029","category":"multiple_languages","utterance":"Dnes si koupím зошит a some pencils.","expected_spans":[{"text":"зошит","language":"uk","equivalents":["sešit"]},{"text":"some pencils","language":"en","equivalents":["nějaké tužky","pár tužek","několik tužek"]}]}
+{"id":"lex_030","category":"italian","utterance":"Zítra mám appuntamento u zubaře.","expected_spans":[{"text":"appuntamento","language":"it","equivalents":["termín","schůzku","návštěvu","objednanou návštěvu"]}]}
+{"id":"lex_031","category":"multiword_spanish","utterance":"Po běhání si dám un vaso de agua.","expected_spans":[{"text":"un vaso de agua","language":"es","equivalents":["sklenici vody","skleničku vody"]}]}
+{"id":"lex_032","category":"proper_name_with_substitution","utterance":"S Martinem jsme šli na patinoire.","expected_spans":[{"text":"patinoire","language":"fr","equivalents":["kluziště","zimní stadion"]}]}
+{"id":"lex_033","category":"technical_loanwords","utterance":"Na novém počítači jsme testovali software a hardware.","expected_spans":[]}
+{"id":"lex_034","category":"grammar_errors","utterance":"Včera jsem šla do obchod a koupila dvě jablko.","expected_spans":[]}
+{"id":"lex_035","category":"proper_names","utterance":"Na koncertě hráli Queen a potom jsme šli do McDonald's.","expected_spans":[]}
+{"id":"lex_036","category":"no_diacritics","utterance":"dam si caj a pak pujdu domu","expected_spans":[]}
+{"id":"lex_037","category":"typos","utterance":"Včera jsem koupil rohlki a zapomněl jsem na máslo.","expected_spans":[]}
+{"id":"lex_038","category":"colloquial_czech","utterance":"To je fakt hustý, vůbec jsem to nečekal.","expected_spans":[]}
+{"id":"lex_039","category":"loanwords","utterance":"K obědu jsem si dal sushi a tofu.","expected_spans":[]}
+{"id":"lex_040","category":"loanwords","utterance":"Na dezert jsme měli tiramisu.","expected_spans":[]}
+{"id":"lex_041","category":"abbreviations_and_names","utterance":"Petr mi poslal PDF přes WhatsApp.","expected_spans":[]}
+{"id":"lex_042","category":"quoted_foreign_text","utterance":"Na dveřích bylo anglicky napsáno „closed“.","expected_spans":[]}

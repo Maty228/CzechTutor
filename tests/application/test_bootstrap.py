@@ -32,7 +32,7 @@ class TestBootstrap(unittest.TestCase):
 
             self.assertEqual(
                 prompts["detector"]["version"],
-                "v2",
+                "v3",
             )
             self.assertEqual(
                 prompts["tutor"]["version"],
