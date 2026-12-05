@@ -1,6 +1,9 @@
 
 import unittest
+import json
 
+from czechtutor.domain.learner import LearnerProfile
+from czechtutor.services.learner_context import DETECTOR_PROFILE_INSTRUCTIONS
 from czechtutor.domain.models import Message
 from czechtutor.services.detector import LLMLexicalDetector
 
@@ -79,6 +82,46 @@ class TestLLMLexicalDetector(unittest.TestCase):
         result = detector.detect("Koupím молоко a хлеб.")
 
         self.assertEqual(len(result.result.spans), 2)
+
+    def test_detector_uses_profile_instructions(self):
+        llm = FakeLLM('{"spans":[]}')
+
+        detector = LLMLexicalDetector(
+            llm,
+            "Detect substitutions.",
+        )
+
+        profile = LearnerProfile(
+            native_languages=("uk",),
+            czech_level="A2",
+        )
+
+        detector.detect(
+            "Ahoj",
+            profile=profile,
+        )
+
+        self.assertIn(
+            DETECTOR_PROFILE_INSTRUCTIONS,
+            llm.messages[0].content,
+        )
+
+        payload = json.loads(llm.messages[-1].content)
+
+        self.assertEqual(
+            payload["utterance"],
+            "Ahoj",
+        )
+
+        self.assertEqual(
+            payload["learner_profile"]["native_languages"],
+            ["uk"],
+        )
+
+        self.assertEqual(
+            payload["learner_profile"]["czech_level"],
+            "A2",
+        )
 
 
 if __name__ == "__main__":

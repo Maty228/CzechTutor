@@ -35,6 +35,7 @@ def run_cli(conversation: ConversationService, metadata: dict[str, Any], *, lear
                 )
             except KeyboardInterrupt:
                 print("\nRequest interrupted.")
+                continue
 
             except Exception as error:
                 print(f"Request failed: " f"{type(error).__name__}: {error}\n")

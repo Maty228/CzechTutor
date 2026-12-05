@@ -1,5 +1,6 @@
 
 import json
+from threading import Lock
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ class JsonSessionLogger:
     def __init__(self, directory: Path) -> None:
         self.directory = directory
         self._sessions: dict[str, dict[str, Any]] = {}
+        self._lock = Lock()
 
     def _path(self, session_id: str) -> Path:
         return self.directory / f"{session_id}.json"
@@ -33,40 +35,42 @@ class JsonSessionLogger:
         temporary.replace(path)
 
     def start(self, session_id: str, metadata: dict[str, Any],) -> None:
-        if (
-            session_id in self._sessions
-            or self._path(session_id).exists()
-        ):
-            raise ValueError("Session already exists.")
+        with self._lock:
+            if (
+                session_id in self._sessions
+                or self._path(session_id).exists()
+            ):
+                raise ValueError("Session already exists.")
 
-        self._sessions[session_id] = {
-            "session_id": session_id,
-            "started_at": now(),
-            "ended_at": None,
-            "learner_id": metadata.get("learner_id"),
-            "learner_profile": metadata.get("learner_profile"),
-            "learner_context_version": metadata.get(
-                "learner_context_version"
-            ),
-            "model": metadata["model"],
-            "models": metadata.get(
-                "models", {
-                    "detector": metadata["model"],
-                    "tutor": metadata["model"],
-                }
-            ),
-            "provider_url": metadata["provider_url"],
-            "prompts": metadata["prompts"],
-            "turns": [],
-        }
+            self._sessions[session_id] = {
+                "session_id": session_id,
+                "started_at": now(),
+                "ended_at": None,
+                "learner_id": metadata.get("learner_id"),
+                "learner_profile": metadata.get("learner_profile"),
+                "learner_context_version": metadata.get(
+                    "learner_context_version"
+                ),
+                "model": metadata["model"],
+                "models": metadata.get(
+                    "models", {
+                        "detector": metadata["model"],
+                        "tutor": metadata["model"],
+                    }
+                ),
+                "provider_url": metadata["provider_url"],
+                "prompts": metadata["prompts"],
+                "turns": [],
+            }
 
-        self._save(session_id)
+            self._save(session_id)
 
     def record(self, session_id: str, turn: dict[str, Any]) -> None:
-
-        self._sessions[session_id]["turns"].append(turn.copy())
-        self._save(session_id)
+        with self._lock:
+            self._sessions[session_id]["turns"].append(turn.copy())
+            self._save(session_id)
 
     def finish(self, session_id: str) -> None:
-        self._sessions[session_id]["ended_at"] = now()
-        self._save(session_id)
+        with self._lock:
+            self._sessions[session_id]["ended_at"] = now()
+            self._save(session_id)

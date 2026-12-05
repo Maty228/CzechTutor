@@ -1,24 +1,36 @@
 import time
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any
+from threading import Lock
 
+from czechtutor.domain.session import ConversationSession
+from czechtutor.domain.errors import (
+    LearnerNotFoundError,
+    SessionNotFoundError,
+    SessionClosedError,
+    SessionBusyError,
+    InvalidUtteranceError,
+)
 from czechtutor.domain.learner import LearnerProfile
 from czechtutor.services.learner_context import LEARNER_CONTEXT_VERSION
-from czechtutor.domain.models import ChatResult
+from czechtutor.domain.models import ChatResult, Message
 from czechtutor.domain.ports import (
     ConversationStore,
     LearnerStore,
     LexicalDetector,
     SessionLogger,
-    Tutor
+    Tutor,
+    SessionStore
 )
 
 
 def create_session_id() -> str:
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    return f"{timestamp}_{uuid.uuid4().hex[:6]}"
+    return f"{timestamp}_{uuid.uuid4().hex}"
 
 def now() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
@@ -31,19 +43,29 @@ class ConversationService:
             store: ConversationStore,
             logger: SessionLogger,
             learner_store: LearnerStore,
+            session_store: SessionStore,
     ) -> None:
         self.detector = detector
         self.tutor = tutor
         self.store = store
         self.logger = logger
-
         self.learner_store = learner_store
-        self._session_profiles: dict[str, LearnerProfile | None] = {}
+        self.session_store = session_store
+
+        self._session_locks: dict[str, Lock] = {}
+        self._session_locks_guard = Lock()
 
     def start_session(self, metadata: dict[str, Any], *, learner_id: str | None = None) -> str:
+        """Create a session with an immutable learner snapshot."""
         profile = self.get_learner_profile(learner_id) if learner_id is not None else None
 
-        session_id = create_session_id()
+        session = ConversationSession(
+            id=create_session_id(),
+            learner_id=learner_id,
+            learner_profile=profile,
+            created_at=datetime.now(timezone.utc),
+        )
+
         session_metadata = {
             **metadata,
             "learner_id": learner_id,
@@ -55,29 +77,86 @@ class ConversationService:
             "learner_context_version": (
                 LEARNER_CONTEXT_VERSION
                 if profile is not None
-                   and profile != LearnerProfile()
+                and profile != LearnerProfile()
                 else None
             ),
         }
-        self.logger.start(session_id, session_metadata)
-        self._session_profiles[session_id] = profile
-        return session_id
+        self.logger.start(session.id, session_metadata)
+        self.session_store.save(session)
+        return session.id
+
+    def get_session(self, session_id: str) -> ConversationSession:
+        """Retrieve an existing conversation session."""
+
+        session = self.session_store.get(session_id)
+
+        if session is None:
+            raise SessionNotFoundError(f"Unknown session: {session_id}")
+
+        return session
+
+    def get_history(self, session_id: str) -> list[Message]:
+        """Return a snapshot of the conversation history."""
+
+        self.get_session(session_id)
+
+        return self.store.get_history(session_id)
+
+    def _get_session_lock(self, session_id: str) -> Lock:
+        """Return the shared lock for a session."""
+
+        with self._session_locks_guard:
+            if session_id not in self._session_locks:
+                self._session_locks[session_id] = Lock()
+
+            return self._session_locks[session_id]
+
+    @contextmanager
+    def _session_operation(self, session_id: str) -> Iterator[ConversationSession]:
+        """Allow one active operation per session."""
+
+        # Reject unknown sessions before allocating a lock.
+
+        self.get_session(session_id)
+
+        lock = self._get_session_lock(session_id)
+
+        if not lock.acquire(blocking=False):
+            raise SessionBusyError(f"Session is busy: {session_id}")
+
+        try:
+            # Reload after acquiring the lock because the session may have been closed in the meantime
+            session = self.get_session(session_id)
+            if not session.is_active:
+                raise SessionClosedError(f"Session is closed: {session_id}")
+            yield session
+        finally:
+            lock.release()
 
     def end_session(self, session_id: str) -> None:
-        if session_id not in self._session_profiles:
-            raise KeyError(f"Unknown or closed session: {session_id}")
+        """Close an active conversation session."""
 
-        self.logger.finish(session_id)
-        del self._session_profiles[session_id]
+        with self._session_operation(session_id) as session:
+            closed_session = replace(session, ended_at=datetime.now(timezone.utc))
+
+            self.logger.finish(session_id)
+            self.session_store.save(closed_session)
+
 
     def chat(self, session_id: str, utterance: str) -> ChatResult:
-        if session_id not in self._session_profiles:
-            raise KeyError(f"Unknown or closed session: {session_id}")
+        """Process one learner message."""
 
-        profile = self._session_profiles[session_id]
         if not utterance.strip():
-            raise ValueError("Utterance must not be empty.")
+            raise InvalidUtteranceError("Utterance must not be empty.")
 
+        with self._session_operation(session_id) as session:
+            return self._process_turn(session, utterance)
+
+    def _process_turn(self, session: ConversationSession, utterance: str) -> ChatResult:
+        """Execute the detector and tutor pipeline."""
+
+        session_id = session.id
+        profile = session.learner_profile
         history = self.store.get_history(session_id)
 
         turn = {
@@ -142,7 +221,7 @@ class ConversationService:
 
             except Exception as error:
                 turn["tutor_error"] = f"{type(error).__name__}: {error}"
-                turn["effective_tutor_instructions"] = getattr(error, "effective_tutor_instructions", None)
+                turn["effective_tutor_instructions"] = getattr(error, "effective_instructions", None)
                 raise
 
 
@@ -167,7 +246,7 @@ class ConversationService:
         profile = self.learner_store.get(learner_id)
 
         if profile is None:
-            raise KeyError(f"Unknown learner: {learner_id}")
+            raise LearnerNotFoundError(f"Unknown learner: {learner_id}")
 
         return profile
 

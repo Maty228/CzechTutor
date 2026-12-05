@@ -1,22 +1,16 @@
 import hashlib
-from dataclasses import dataclass, replace
+from contextlib import ExitStack
+from dataclasses import dataclass, replace, field
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
 from datetime import datetime
 
-from czechtutor.adapters.llm.openai_compatible import (
-    OpenAICompatibleProvider
-)
-from czechtutor.adapters.storage.json_logger import (
-    JsonSessionLogger,
-)
-from czechtutor.adapters.storage.memory import (
-    InMemoryConversationStore,
-)
-from czechtutor.application.conversation import (
-    ConversationService,
-)
+from czechtutor.adapters.llm.openai_compatible import OpenAICompatibleProvider
+from czechtutor.adapters.storage.json_logger import JsonSessionLogger
+from czechtutor.adapters.storage.memory import InMemoryConversationStore
+from czechtutor.adapters.storage.session_memory import InMemorySessionStore
+from czechtutor.application.conversation import ConversationService
 from czechtutor.config import Settings
 from czechtutor.services.detector import LLMLexicalDetector
 from czechtutor.services.tutor import LLMTutor
@@ -34,6 +28,16 @@ class Application:
 
     conversation: ConversationService
     metadata: dict[str, Any]
+
+    _resources: ExitStack = field(
+        default_factory=ExitStack,
+        repr=False,
+        compare=False,
+    )
+
+    def close(self) -> None:
+        """Release resources owned by the application."""
+        self._resources.close()
 
 def load_prompt(name: str, version: str) -> str:
     """Load a versioned prompt from package resources."""
@@ -79,50 +83,53 @@ def build_application(
     detector_settings = replace(settings, model=settings.effective_detector_model)
     tutor_settings = replace(settings, model=settings.effective_tutor_model)
 
-    detector_llm = OpenAICompatibleProvider(detector_settings)
-    tutor_llm = OpenAICompatibleProvider(tutor_settings)
+    with ExitStack() as resources:
+        detector_llm = OpenAICompatibleProvider(detector_settings)
+        tutor_llm = OpenAICompatibleProvider(tutor_settings)
 
-    # Application components
-    detector = LLMLexicalDetector(llm=detector_llm, instructions=detector_instructions)
+        # Application components
+        detector = LLMLexicalDetector(llm=detector_llm, instructions=detector_instructions)
 
-    tutor = LLMTutor(llm=tutor_llm, instructions=tutor_instructions)
+        tutor = LLMTutor(llm=tutor_llm, instructions=tutor_instructions)
 
-    # Storage adapter
-    store = InMemoryConversationStore()
-    logger = JsonSessionLogger(log_directory)
+        # Storage adapter
+        store = InMemoryConversationStore()
+        logger = JsonSessionLogger(log_directory)
 
-    learner_store = InMemoryLearnerStore()
+        learner_store = InMemoryLearnerStore()
+        session_store = InMemorySessionStore()
 
-    # Main application service
-    conversation = ConversationService(
-        detector=detector,
-        tutor=tutor,
-        store=store,
-        logger=logger,
-        learner_store=learner_store,
-    )
+        # Main application service
+        conversation = ConversationService(
+            detector=detector,
+            tutor=tutor,
+            store=store,
+            logger=logger,
+            learner_store=learner_store,
+            session_store=session_store,
+        )
 
-    # Metadata for experimental logging
-    metadata = {
-        "model": (
-            detector_settings.model if detector_settings.model == tutor_settings.model
-            else "mixed"
-        ),
-        "models": {
-            "detector": detector_settings.model,
-            "tutor": tutor_settings.model,
-        },
-        "provider_url": settings.base_url,
-        "prompts": {
-            "detector": prompt_metadata(
-                detector_instructions,
-                DETECTOR_VERSION,
+        # Metadata for experimental logging
+        metadata = {
+            "model": (
+                detector_settings.model if detector_settings.model == tutor_settings.model
+                else "mixed"
             ),
-            "tutor": prompt_metadata(
-                tutor_instructions,
-                TUTOR_VERSION,
-            ),
-        },
-    }
+            "models": {
+                "detector": detector_settings.model,
+                "tutor": tutor_settings.model,
+            },
+            "provider_url": settings.base_url,
+            "prompts": {
+                "detector": prompt_metadata(
+                    detector_instructions,
+                    DETECTOR_VERSION,
+                ),
+                "tutor": prompt_metadata(
+                    tutor_instructions,
+                    TUTOR_VERSION,
+                ),
+            },
+        }
 
-    return Application(conversation=conversation, metadata=metadata)
+        return Application(conversation=conversation, metadata=metadata, _resources=resources.pop_all())

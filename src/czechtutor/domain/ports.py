@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from typing import Protocol, Any
 
+from .session import ConversationSession
 from .learner import LearnerProfile
 from .models import (
     DetectionResult,
@@ -67,4 +68,16 @@ class SessionLogger(Protocol):
         ...
 
     def finish(self, session_id: str) -> None:
+        ...
+
+    def record(self, session_id: str, turn: dict[str, Any]) -> None:
+        ...
+
+class SessionStore(Protocol):
+    """Storage interface for conversation sessions."""
+
+    def get(self, session_id: str) -> ConversationSession | None:
+        ...
+
+    def save(self, session: ConversationSession) -> None:
         ...

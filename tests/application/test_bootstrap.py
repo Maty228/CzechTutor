@@ -22,6 +22,8 @@ class TestBootstrap(unittest.TestCase):
                 log_directory=Path(directory),
             )
 
+            self.addCleanup(app.close)
+
             self.assertIsNotNone(app.conversation)
             self.assertEqual(
                 app.metadata["model"],
@@ -62,6 +64,8 @@ class TestBootstrap(unittest.TestCase):
                 settings=settings,
                 log_directory=Path(directory),
             )
+
+        self.addCleanup(app.close)
 
         self.assertEqual(
             app.metadata["models"]["detector"], "detector-test"

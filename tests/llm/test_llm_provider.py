@@ -49,21 +49,21 @@ class TestOpenAiCompatibleProvider(unittest.TestCase):
             ],
         )
 
-        def test_complete_rejects_empty_response(self):
-            self.client.chat.completions.create.return_value = (
-                SimpleNamespace(
-                    choices=[
-                        SimpleNamespace(
-                            message=SimpleNamespace(content=None)
-                        )
-                    ]
-                )
+    def test_complete_rejects_empty_response(self):
+        self.client.chat.completions.create.return_value = (
+            SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(content=None)
+                    )
+                ]
             )
+        )
 
-            with self.assertRaises(ValueError):
-                self.provider.complete([
-                    Message(role="user", content="Ahoj")
-                ])
+        with self.assertRaises(ValueError):
+            self.provider.complete([
+                Message(role="user", content="Ahoj")
+            ])
 
-    if __name__ == "__main__":
-        unittest.main()
+if __name__ == "__main__":
+    unittest.main()

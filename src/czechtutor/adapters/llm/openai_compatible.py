@@ -18,6 +18,13 @@ class OpenAICompatibleProvider:
                 timeout=settings.timeout_seconds
             )
         )
+        self._owns_client = client is None
+
+    def close(self) -> None:
+        """Close the HTTP client owned by this provider."""
+
+        if self._owns_client:
+            self.client.close()
 
     def complete(self, messages: Sequence[Message]) -> str:
         response = self.client.chat.completions.create(
@@ -33,7 +40,7 @@ class OpenAICompatibleProvider:
 
         content = response.choices[0].message.content
 
-        if not content:
+        if not content or not content.strip():
             raise ValueError("The model returned an empty response.")
 
         return content.strip()

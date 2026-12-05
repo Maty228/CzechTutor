@@ -38,7 +38,7 @@ class LLMLexicalDetector:
         user_content = build_profiled_utterance(utterance, context)
 
         raw = self.llm.complete([
-            Message(role="system", content=self.instructions),
+            Message(role="system", content=instructions),
             Message(role="user", content=user_content)
         ])
 
